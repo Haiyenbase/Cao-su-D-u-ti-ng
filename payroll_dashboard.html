@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bao cao Quan ly Luong</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;color:#1a2233;font-size:13px}
+:root{--primary:#1d6fff;--primary-lt:#e8f0ff;--success:#16a34a;--success-lt:#dcfce7;--warning:#d97706;--warning-lt:#fef3c7;--danger:#dc2626;--danger-lt:#fee2e2;--border:#e2e6ed;--text2:#6b7280;--card:#fff;--radius:10px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:210px;background:#fff;border-right:1px solid var(--border);flex-shrink:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.content{padding:20px 24px;overflow-y:auto;flex:1}
+.sidebar-logo{padding:16px 18px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#1d6fff,#5b9bff);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-text .name{font-size:13px;font-weight:700;color:#1a2233;line-height:1.2}
+.logo-text .sub{font-size:10px;color:var(--text2);margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;color:var(--text2);font-size:12.5px;transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{background:#f5f7fa;color:#1a2233}
+.nav-item.active{background:var(--primary-lt);color:var(--primary);border-left-color:var(--primary);font-weight:600}
+.nav-icon{font-size:15px;width:18px;text-align:center}
+.nav-section{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#b0b8c8;padding:14px 18px 5px;font-weight:600}
+.topbar-logo{display:flex;align-items:center;gap:10px}
+.topbar-mark{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#1d6fff,#5b9bff);display:flex;align-items:center;justify-content:center}
+.tname{font-size:14px;font-weight:700}
+.tname span{font-weight:400;color:var(--text2);font-size:12px;margin-left:6px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+select,button{font-family:inherit;font-size:12px;border:1px solid var(--border);border-radius:6px;padding:6px 10px;background:#fff;color:#1a2233;cursor:pointer}
+button.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.page{display:none}.page.active{display:block}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.kpi-label{font-size:11px;color:var(--text2);margin-bottom:6px}
+.kpi-val{font-size:20px;font-weight:700;line-height:1}
+.kpi-sub{font-size:11px;margin-top:5px}
+.up{color:var(--success)}.down{color:var(--danger)}.neu{color:var(--text2)}
+.kpi-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;float:right;margin-top:-2px}
+.kpi-icon.blue{background:var(--primary-lt)}.kpi-icon.green{background:var(--success-lt)}.kpi-icon.orange{background:var(--warning-lt)}.kpi-icon.red{background:var(--danger-lt)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:700}
+.card-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:10.5px;font-weight:600}
+.badge.green{background:var(--success-lt);color:var(--success)}.badge.orange{background:var(--warning-lt);color:var(--warning)}.badge.blue{background:var(--primary-lt);color:var(--primary)}.badge.red{background:var(--danger-lt);color:var(--danger)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;border-bottom:2px solid var(--border);text-align:left;background:#fafbfc}
+td{padding:9px 10px;border-bottom:1px solid #f0f2f5;font-size:12.5px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbff}
+.avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;margin-right:8px;flex-shrink:0}
+.prog-bar{height:6px;border-radius:3px;background:#e8ecf3;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px}
+.currency-switch{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.cur-btn{padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;border:none;background:#fff;color:var(--text2)}
+.cur-btn.active{background:var(--primary);color:#fff}
+.dept-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.dept-card{border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.dept-card:hover{border-color:var(--primary);box-shadow:0 2px 12px rgba(29,111,255,.1)}
+.dept-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.dept-card.c1::before{background:#1d6fff}.dept-card.c2::before{background:#16a34a}
+.dept-card.c3::before{background:#d97706}.dept-card.c4::before{background:#7c3aed}
+.dept-card.c5::before{background:#db2777}.dept-card.c6::before{background:#0891b2}
+.dept-name{font-size:13px;font-weight:700;margin-bottom:3px}
+.dept-meta{font-size:11px;color:var(--text2);margin-bottom:10px}
+.dept-sal{font-size:16px;font-weight:700;color:var(--primary)}
+.dept-output{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.output-chip{background:#f5f7ff;border:1px solid #dce6ff;border-radius:5px;padding:3px 8px;font-size:10.5px;color:#3b5cb8}
+.fx-box{background:linear-gradient(135deg,#1d6fff,#5b9bff);border-radius:var(--radius);padding:18px;color:#fff;margin-bottom:14px}
+.fx-rate{font-size:26px;font-weight:700;margin:6px 0}
+.fx-sub{font-size:11px;opacity:.8}
+.fx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.fx-item{background:rgba(255,255,255,.15);border-radius:7px;padding:10px;text-align:center}
+.fx-item .val{font-size:16px;font-weight:700}.fx-item .lbl{font-size:10px;opacity:.75;margin-top:2px}
+.converter{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.conv-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:12px}
+.conv-input{border:1px solid var(--border);border-radius:7px;padding:10px 12px;font-size:14px;font-weight:600;width:100%;text-align:right}
+.conv-label{font-size:11px;color:var(--text2);margin-bottom:4px;font-weight:600}
+.output-section{background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.output-section .otitle{font-size:12px;font-weight:700;color:#166534;margin-bottom:10px}
+.output-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.output-item{text-align:center;background:#fff;border-radius:7px;padding:10px;border:1px solid #86efac}
+.output-item .oval{font-size:16px;font-weight:700;color:var(--success)}
+.output-item .olbl{font-size:10px;color:#166534;margin-top:2px}
+.chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;background:#f0f2f5;color:#4b5563}
+.hm-table{border-collapse:collapse;width:100%}
+.hm-table th{font-size:11px;font-weight:600;color:var(--text2);padding:8px 6px;border-bottom:2px solid var(--border);text-align:center;background:#fafbfc;white-space:nowrap}
+.hm-table th.lc{text-align:left;padding:8px 10px;min-width:150px}
+.hm-table td{padding:0;border-bottom:1px solid #f4f5f7}
+.hm-table td.lc{padding:7px 10px;font-size:12px;font-weight:600;white-space:nowrap;border-right:1px solid var(--border)}
+.hm-cell{padding:9px 4px;text-align:center;font-size:11px;font-weight:600;border-right:1px solid rgba(255,255,255,.6)}
+.hm-trend{padding:7px 10px;text-align:center;font-size:11px;font-weight:600;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--border);border-radius:20px;cursor:pointer;margin:4px;font-size:12px;background:#fff;transition:all .15s}
+.pill:hover{border-color:var(--primary);background:var(--primary-lt)}
+canvas{max-height:220px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect x="2" y="11" width="4" height="7" rx="1.5" fill="white" opacity=".7"/>
+        <rect x="8" y="7" width="4" height="11" rx="1.5" fill="white"/>
+        <rect x="14" y="3" width="4" height="15" rx="1.5" fill="white" opacity=".85"/>
+        <circle cx="4" cy="8" r="2" fill="white" opacity=".5"/>
+        <circle cx="10" cy="4" r="2" fill="white"/>
+        <circle cx="16" cy="2" r="2" fill="white" opacity=".7"/>
+        <path d="M4 8L10 4L16 2" stroke="white" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="name">B&#225;o c&#225;o <span style="color:#1d6fff">Qu&#7843;n l&#253; L&#432;&#417;ng</span></div>
+      <div class="sub">Data Services &#183; Demo</div>
+    </div>
+  </div>
+  <div class="nav-section">Ph&#226;n t&#237;ch</div>
+  <div class="nav-item active" onclick="showPage('overview',this)"><span class="nav-icon">&#128202;</span>T&#7893;ng quan</div>
+  <div class="nav-item" onclick="showPage('dept',this)"><span class="nav-icon">&#127970;</span>Theo b&#7897; ph&#7853;n</div>
+  <div class="nav-item" onclick="showPage('drill',this)"><span class="nav-icon">&#128100;</span>C&#225; nh&#226;n</div>
+  <div class="nav-section">Ti&#7879;n &#237;ch</div>
+  <div class="nav-item" onclick="showPage('fx',this)"><span class="nav-icon">&#128178;</span>USD / KIP</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-mark">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="1" y="9" width="3" height="5" rx="1" fill="white" opacity=".7"/>
+          <rect x="6" y="6" width="3" height="8" rx="1" fill="white"/>
+          <rect x="11" y="2" width="3" height="12" rx="1" fill="white" opacity=".85"/>
+        </svg>
+      </div>
+      <div class="tname">B&#225;o c&#225;o Qu&#7843;n l&#253; L&#432;&#417;ng <span id="page-title">T&#7893;ng quan</span></div>
+    </div>
+    <div class="topbar-right">
+      <select id="period-sel">
+        <option value="0">Th&#225;ng 3/2025</option>
+        <option value="1">Th&#225;ng 2/2025</option>
+        <option value="2">Th&#225;ng 1/2025</option>
+      </select>
+      <div class="currency-switch">
+        <div class="cur-btn active" onclick="setCur('USD',this)">USD</div>
+        <div class="cur-btn" onclick="setCur('KIP',this)">KIP</div>
+      </div>
+      <button class="primary">&#11015; Xu&#7845;t Excel</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- PAGE: OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-icon blue">&#128176;</div><div class="kpi-label">T&#7893;ng qu&#7929; l&#432;&#417;ng</div><div class="kpi-val" id="kpi-total">$284,500</div><div class="kpi-sub up">&#8593; 4.2% so k&#7923; tr&#432;&#7899;c</div></div>
+        <div class="kpi"><div class="kpi-icon green">&#128230;</div><div class="kpi-label">T&#7893;ng s&#7843;n l&#432;&#7907;ng</div><div class="kpi-val">18,640 <span style="font-size:12px;font-weight:400;color:var(--text2)">t&#7845;n</span></div><div class="kpi-sub up">&#8593; 6.1% so k&#7923; tr&#432;&#7899;c</div></div>
+        <div class="kpi"><div class="kpi-icon orange">&#9889;</div><div class="kpi-label">Chi ph&#237; / t&#7845;n SL</div><div class="kpi-val" id="kpi-cpt">$15.3</div><div class="kpi-sub down">&#8593; 0.8% (cao h&#417;n)</div></div>
+        <div class="kpi"><div class="kpi-icon red">&#9888;</div><div class="kpi-label">V&#432;&#7907;t KH chi ph&#237;</div><div class="kpi-val" style="color:var(--danger)">+$9,200</div><div class="kpi-sub down">&#8593; 3.3% vs KH qu&#7929; l&#432;&#417;ng</div></div>
+      </div>
+
+      <div class="output-section">
+        <div class="otitle">S&#7843;n l&#432;&#7907;ng th&#225;ng 3/2025 &#8212; <span style="color:var(--success)">V&#432;&#7907;t k&#7871; ho&#7841;ch</span></div>
+        <div class="output-grid">
+          <div class="output-item"><div class="oval">18,640</div><div class="olbl">Th&#7921;c t&#7871; (t&#7845;n)</div></div>
+          <div class="output-item"><div class="oval">17,200</div><div class="olbl">K&#7871; ho&#7841;ch (t&#7845;n)</div></div>
+          <div class="output-item"><div class="oval">+1,440</div><div class="olbl">V&#432;&#7907;t k&#7871; ho&#7841;ch</div></div>
+          <div class="output-item"><div class="oval">108%</div><div class="olbl">% Ho&#224;n th&#224;nh KH</div></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Qu&#7929; l&#432;&#417;ng 6 th&#225;ng</div><div class="card-sub">Th&#7921;c t&#7871; vs K&#7871; ho&#7841;ch (USD)</div></div></div>
+          <canvas id="chart-trend"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">S&#7843;n l&#432;&#7907;ng 6 th&#225;ng</div><div class="card-sub">Th&#7921;c t&#7871; vs K&#7871; ho&#7841;ch (t&#7845;n)</div></div></div>
+          <canvas id="chart-sl"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">C&#417; c&#7845;u qu&#7929; l&#432;&#417;ng</div><div class="card-sub">Ph&#226;n b&#7893; theo lo&#7841;i</div></div></div>
+          <canvas id="chart-donut"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Chi ph&#237; l&#432;&#417;ng / t&#7845;n</div><div class="card-sub">USD/t&#7845;n theo th&#225;ng</div></div></div>
+          <canvas id="chart-cpt"></canvas>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-header"><div class="card-title">Top b&#7897; ph&#7853;n</div><span class="badge blue">6 b&#7897; ph&#7853;n</span></div>
+        <table>
+          <thead><tr><th>B&#7897; ph&#7853;n</th><th>NV</th><th>Qu&#7929; l&#432;&#417;ng</th><th>S&#7843;n l&#432;&#7907;ng</th><th>Chi ph&#237;/t&#7845;n</th><th>% t&#7893;ng</th><th>Tr&#7841;ng th&#225;i</th></tr></thead>
+          <tbody id="dept-table"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Heat Map &#8212; So s&#225;nh theo th&#225;ng</div><div class="card-sub">M&#224;u c&#224;ng &#273;&#7853;m = gi&#225; tr&#7883; c&#224;ng cao</div></div>
+          <div style="display:flex;gap:8px">
+            <select id="hm-metric" onchange="renderHeatmap()" style="padding:5px 8px;font-size:12px">
+              <option value="fund">Qu&#7929; l&#432;&#417;ng</option>
+              <option value="output">S&#7843;n l&#432;&#7907;ng</option>
+              <option value="cpt">Chi ph&#237;/t&#7845;n</option>
+              <option value="hc">Nh&#226;n s&#7921;</option>
+            </select>
+            <select id="hm-view" onchange="renderHeatmap()" style="padding:5px 8px;font-size:12px">
+              <option value="dept">Theo b&#7897; ph&#7853;n</option>
+              <option value="emp">Theo nh&#226;n vi&#234;n</option>
+            </select>
+          </div>
+        </div>
+        <div id="heatmap-container" style="overflow-x:auto"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:11px;color:var(--text2)">
+          <span>Th&#7845;p</span>
+          <div id="hm-legend-bar" style="width:160px;height:10px;border-radius:5px"></div>
+          <span>Cao</span>
+          <span style="margin-left:10px" id="hm-legend-range"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: DEPT -->
+    <div class="page" id="page-dept">
+      <div class="dept-grid" id="dept-cards"></div>
+      <div id="dept-detail" style="display:none">
+        <div class="card" style="margin-top:14px">
+          <div class="card-header">
+            <div><div class="card-title" id="dd-title"></div><div class="card-sub" id="dd-sub"></div></div>
+            <button onclick="closeDeptDetail()">&#10005; &#272;&#243;ng</button>
+          </div>
+          <div id="dd-output" class="output-section"></div>
+          <div class="grid-2" style="margin-bottom:0">
+            <canvas id="chart-dept-bar" style="max-height:180px"></canvas>
+            <canvas id="chart-dept-sl" style="max-height:180px"></canvas>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:12px" id="dd-emp-title"></div>
+          <table>
+            <thead><tr><th>Nh&#226;n vi&#234;n</th><th>Ch&#7913;c danh</th><th>H&#7879; s&#7889;</th><th>S&#7843;n l&#432;&#7907;ng</th><th>L&#432;&#417;ng CB</th><th>Ph&#7909; c&#7845;p</th><th>Th&#7921;c nh&#7853;n</th></tr></thead>
+            <tbody id="dept-emp-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: DRILL -->
+    <div class="page" id="page-drill">
+      <div class="card" style="margin-bottom:14px">
+        <div style="display:flex;gap:10px;align-items:center">
+          <input id="search-input" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px" placeholder="T&#234;n ho&#7863;c m&#227; NV..." oninput="filterEmps()">
+          <select id="dept-filter" onchange="filterEmps()" style="padding:8px 10px"><option value="">T&#7845;t c&#7843; b&#7897; ph&#7853;n</option></select>
+        </div>
+        <div id="emp-pills" style="margin-top:10px"></div>
+      </div>
+
+      <div id="emp-profile" style="display:none">
+        <div class="card" style="margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:16px">
+            <div id="ep-avatar" style="width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;flex-shrink:0"></div>
+            <div style="flex:1">
+              <div style="font-size:17px;font-weight:700" id="ep-name"></div>
+              <div style="font-size:12px;color:var(--text2);margin-top:2px" id="ep-role"></div>
+              <div style="display:flex;gap:6px;margin-top:8px" id="ep-badges"></div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--text2)">Th&#7921;c nh&#7853;n th&#225;ng n&#224;y</div>
+              <div style="font-size:28px;font-weight:700;color:var(--primary)" id="ep-total"></div>
+              <div style="font-size:11px;color:var(--text2)" id="ep-kip"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-icon blue">&#128176;</div><div class="kpi-label">L&#432;&#417;ng c&#417; b&#7843;n</div><div class="kpi-val" id="ep-base"></div></div>
+          <div class="kpi"><div class="kpi-icon orange">&#128200;</div><div class="kpi-label">H&#7879; s&#7889; &#215; LCB</div><div class="kpi-val" id="ep-coeff-amt"></div></div>
+          <div class="kpi"><div class="kpi-icon green">&#128230;</div><div class="kpi-label">S&#7843;n l&#432;&#7907;ng</div><div class="kpi-val" id="ep-sl"></div></div>
+          <div class="kpi"><div class="kpi-icon red">&#9889;</div><div class="kpi-label">Chi ph&#237;/t&#7845;n</div><div class="kpi-val" id="ep-cpt"></div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">S&#7843;n l&#432;&#7907;ng theo th&#225;ng</div><div class="card-sub">T&#7845;n / th&#225;ng (6 th&#225;ng g&#7847;n nh&#7845;t)</div></div></div>
+            <canvas id="ep-chart-sl" style="max-height:200px"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">T&#7893;ng l&#432;&#417;ng theo th&#225;ng</div><div class="card-sub">USD / th&#225;ng</div></div></div>
+            <canvas id="ep-chart-sal" style="max-height:200px"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">C&#417; c&#7845;u chi ph&#237; l&#432;&#417;ng</div><div class="card-sub">Ph&#226;n b&#7893; c&#225;c kho&#7843;n th&#225;ng n&#224;y</div></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center">
+            <canvas id="ep-chart-donut" style="max-height:200px"></canvas>
+            <div id="ep-legend"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: FX -->
+    <div class="page" id="page-fx">
+      <div class="grid-3">
+        <div>
+          <div class="fx-box">
+            <div style="font-size:12px;opacity:.8">T&#7927; gi&#225; &#225;p d&#7909;ng</div>
+            <div class="fx-rate">1 USD = 20,950 KIP</div>
+            <div class="fx-sub">C&#7853;p nh&#7853;t: 28/03/2025 &#183; Ngu&#7891;n: BOL</div>
+            <div class="fx-grid">
+              <div class="fx-item"><div class="val">20,820</div><div class="lbl">Mua v&#224;o</div></div>
+              <div class="fx-item"><div class="val">21,080</div><div class="lbl">B&#225;n ra</div></div>
+            </div>
+          </div>
+          <div class="converter">
+            <div class="card-title">Quy &#273;&#7893;i nhanh</div>
+            <div class="conv-row">
+              <div><div class="conv-label">USD</div><input class="conv-input" type="number" id="inp-usd" value="1000" oninput="convertUSD()"></div>
+              <div style="font-size:18px;color:var(--primary);font-weight:700;text-align:center">&#8644;</div>
+              <div><div class="conv-label">KIP</div><input class="conv-input" id="inp-kip" value="20950000" oninput="convertKIP()"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card"><div class="card-header"><div class="card-title">Qu&#7929; l&#432;&#417;ng USD vs KIP</div></div><canvas id="chart-fx" style="max-height:200px"></canvas></div>
+          <div class="card" style="margin-top:14px">
+            <div class="card-title" style="margin-bottom:12px">B&#7843;ng l&#432;&#417;ng song song</div>
+            <table><thead><tr><th>B&#7897; ph&#7853;n</th><th>USD</th><th>KIP</th><th>%</th></tr></thead><tbody id="fx-table"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+var RATE = 20950;
+var curCur = 'USD';
+
+var DN = ['To Trong trot A','To Trong trot B','To Che bien','To Van chuyen','To Ky thuat','Bo phan Quan ly'];
+var DNV = [
+  'T\u1ed5 Tr\u1ed3ng tr\u1eadt A',
+  'T\u1ed5 Tr\u1ed3ng tr\u1eadt B',
+  'T\u1ed5 Ch\u1ebf bi\u1ebfn',
+  'T\u1ed5 V\u1eadn chuy\u1ec3n',
+  'T\u1ed5 K\u1ef9 thu\u1eadt',
+  'B\u1ed9 ph\u1eadn Qu\u1ea3n l\u00fd'
+];
+
+var depts = [
+  {id:0,short:'TT-A',color:'#1d6fff',cls:'c1',hc:42,fund:54200,plan:52000,prev:52100,coeff:1.45,output:4200,outputPlan:3900},
+  {id:1,short:'TT-B',color:'#16a34a',cls:'c2',hc:38,fund:48600,plan:47000,prev:47200,coeff:1.40,output:3850,outputPlan:3600},
+  {id:2,short:'CB',  color:'#d97706',cls:'c3',hc:55,fund:61800,plan:60000,prev:59400,coeff:1.35,output:5100,outputPlan:4800},
+  {id:3,short:'VC',  color:'#7c3aed',cls:'c4',hc:34,fund:38900,plan:38000,prev:37600,coeff:1.30,output:2940,outputPlan:2800},
+  {id:4,short:'KT',  color:'#db2777',cls:'c5',hc:28,fund:44700,plan:43000,prev:43800,coeff:1.55,output:1750,outputPlan:1700},
+  {id:5,short:'QL',  color:'#0891b2',cls:'c6',hc:51,fund:36300,plan:35500,prev:35400,coeff:1.25,output:800, outputPlan:800}
+];
+
+var EN = ['Nguyen Van An','Tran Thi Bich','Le Van Cuong','Pham Thi Dung','Hoang Van Em','Ngo Thi Phuong','Vu Van Giang','Dang Thi Hoa'];
+var ENV = [
+  'Nguy\u1ec5n V\u0103n An','Tr\u1ea7n Th\u1ecb B\u00edch',
+  'L\u00ea V\u0103n C\u01b0\u1eddng','Ph\u1ea1m Th\u1ecb Dung',
+  'Ho\u00e0ng V\u0103n Em','Ng\u00f4 Th\u1ecb Ph\u01b0\u01a1ng',
+  'V\u0169 V\u0103n Giang','\u0110\u1eb7ng Th\u1ecb Hoa'
+];
+var ETITLES = [
+  'C\u00f4ng nh\u00e2n','C\u00f4ng nh\u00e2n b\u1eadc 2',
+  'T\u1ed5 ph\u00f3','T\u1ed5 tr\u01b0\u1edfng','Chuy\u00ean vi\u00ean'
+];
+
+var totalFund = 0, totalOutput = 0;
+for (var _i = 0; _i < depts.length; _i++) { totalFund += depts[_i].fund; totalOutput += depts[_i].output; }
+
+function genEmps(deptId) {
+  var d = depts[deptId], cnt = Math.min(d.hc, 8), res = [];
+  for (var i = 0; i < cnt; i++) {
+    var lead  = (i === 0);
+    var coeff = lead ? d.coeff : parseFloat((d.coeff - 0.1 - i * 0.03).toFixed(2));
+    var base  = Math.round(550 + i * 40 + (lead ? 280 : 0));
+    var allow = Math.round(80 + i * 15 + (lead ? 120 : 0));
+    var total = Math.round(base * coeff + allow);
+    var sl    = Math.round(d.output / cnt * (lead ? 1.3 : 0.9));
+    res.push({
+      id: 'NV-' + deptId + (i < 9 ? '0' : '') + (i + 1),
+      name: ENV[i % ENV.length],
+      dept: DNV[deptId], deptId: deptId,
+      title: lead ? ETITLES[3] : ETITLES[i % 3],
+      coeff: coeff, base: base, allow: allow, total: total, sl: sl,
+      color: d.color
+    });
+  }
+  return res;
+}
+
+var allEmps = [];
+for (var _i = 0; _i < depts.length; _i++) {
+  var _tmp = genEmps(_i);
+  for (var _j = 0; _j < _tmp.length; _j++) allEmps.push(_tmp[_j]);
+}
+
+function fmt(n) {
+  if (curCur === 'KIP') return (n * RATE).toLocaleString('vi-VN') + ' KIP';
+  return '$' + n.toLocaleString('en-US');
+}
+
+function initials(name) {
+  var p = name.split(' '); return p[p.length - 1].substring(0, 2);
+}
+
+var PAGE_TITLES = {
+  'overview': 'T\u1ed5ng quan',
+  'dept': 'Theo b\u1ed9 ph\u1eadn',
+  'drill': 'C\u00e1 nh\u00e2n',
+  'fx': 'USD / KIP'
+};
+
+function showPage(id, el) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  var navs = document.querySelectorAll('.nav-item');
+  for (var i = 0; i < navs.length; i++) navs[i].classList.remove('active');
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('page-title').textContent = PAGE_TITLES[id] || '';
+  if (id === 'overview') renderOverview();
+  if (id === 'dept')     renderDeptPage();
+  if (id === 'drill')    renderDrillPage();
+  if (id === 'fx')       renderFXPage();
+}
+
+function setCur(c, el) {
+  curCur = c;
+  var btns = document.querySelectorAll('.cur-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  el.classList.add('active');
+  var act = document.querySelector('.page.active').id.replace('page-', '');
+  showPage(act, null);
+}
+
+var MONTHS  = ['T10','T11','T12','T1','T2','T3'];
+var ACTUAL  = [240000,248000,255000,265000,273000,284500];
+var PLAN_F  = [238000,245000,252000,260000,270000,275300];
+var SL      = [15200,15800,16100,16800,17600,18640];
+var SL_PLAN = [14800,15200,15600,16200,17000,17200];
+var F_MULT  = [0.88,0.91,0.93,0.95,0.97,1.00];
+var SL_MULT = [0.85,0.88,0.90,0.93,0.97,1.00];
+var HC_MULT = [0.92,0.93,0.95,0.97,0.99,1.00];
+
+var cTrend, cSL, cDonut, cCPT, cDBar, cDSL, cFX;
+var epChartSL, epChartSal, epChartDonut;
+
+/* ===== OVERVIEW ===== */
+function renderOverview() {
+  document.getElementById('kpi-total').textContent = fmt(totalFund);
+  document.getElementById('kpi-cpt').textContent = curCur === 'KIP'
+    ? Math.round(totalFund / totalOutput * RATE / 1000) + ' K KIP'
+    : '$' + (totalFund / totalOutput).toFixed(1);
+
+  if (cTrend) cTrend.destroy();
+  cTrend = new Chart(document.getElementById('chart-trend'), {
+    type: 'bar',
+    data: { labels: MONTHS, datasets: [
+      { label: 'Th\u1ef1c t\u1ebf', data: ACTUAL, backgroundColor: 'rgba(29,111,255,.75)', borderRadius: 4, order: 2 },
+      { label: 'K\u1ebf ho\u1ea1ch', data: PLAN_F, type: 'line', borderColor: '#f97316', borderWidth: 2, pointBackgroundColor: '#f97316', tension: .3, fill: false, order: 1 }
+    ]},
+    options: { plugins: { legend: { labels: { font: { size: 10 }, boxWidth: 10 } } },
+      scales: { y: { ticks: { callback: function(v) { return '$' + (v/1000).toFixed(0) + 'K'; }, font: { size: 10 } }, grid: { color: '#f0f2f5' } }, x: { ticks: { font: { size: 10 } }, grid: { display: false } } } }
+  });
+
+  if (cSL) cSL.destroy();
+  cSL = new Chart(document.getElementById('chart-sl'), {
+    type: 'bar',
+    data: { labels: MONTHS, datasets: [
+      { label: 'Th\u1ef1c t\u1ebf (t\u1ea5n)', data: SL, backgroundColor: 'rgba(22,163,74,.7)', borderRadius: 4, order: 2 },
+      { label: 'K\u1ebf ho\u1ea1ch', data: SL_PLAN, type: 'line', borderColor: '#d97706', borderWidth: 2, pointBackgroundColor: '#d97706', tension: .3, fill: false, order: 1 }
+    ]},
+    options: { plugins: { legend: { labels: { font: { size: 10 }, boxWidth: 10 } } },
+      scales: { y: { ticks: { callback: function(v) { return (v/1000).toFixed(1) + 'K'; }, font: { size: 10 } }, grid: { color: '#f0f2f5' } }, x: { ticks: { font: { size: 10 } }, grid: { display: false } } } }
+  });
+
+  if (cDonut) cDonut.destroy();
+  cDonut = new Chart(document.getElementById('chart-donut'), {
+    type: 'doughnut',
+    data: { labels: ['L\u01b0\u01a1ng c\u01a1 b\u1ea3n', 'Ph\u1ee5 c\u1ea5p v\u1ecb tr\u00ed', 'Th\u01b0\u1edfng KPI', 'Ph\u1ee5 c\u1ea5p kh\u00e1c'],
+      datasets: [{ data: [58,22,12,8], backgroundColor: ['#1d6fff','#16a34a','#f59e0b','#8b5cf6'], borderWidth: 2 }] },
+    options: { plugins: { legend: { position: 'right', labels: { font: { size: 11 }, boxWidth: 12, padding: 10 } } }, cutout: '65%' }
+  });
+
+  if (cCPT) cCPT.destroy();
+  var cptD = [];
+  for (var i = 0; i < ACTUAL.length; i++) cptD.push(parseFloat((ACTUAL[i] / SL[i]).toFixed(1)));
+  cCPT = new Chart(document.getElementById('chart-cpt'), {
+    type: 'line',
+    data: { labels: MONTHS, datasets: [{ label: 'USD/t\u1ea5n', data: cptD, borderColor: '#7c3aed', backgroundColor: 'rgba(124,58,237,.1)', borderWidth: 2, pointBackgroundColor: '#7c3aed', tension: .3, fill: true }] },
+    options: { plugins: { legend: { labels: { font: { size: 10 }, boxWidth: 10 } } },
+      scales: { y: { ticks: { callback: function(v) { return '$' + v; }, font: { size: 10 } }, grid: { color: '#f0f2f5' } }, x: { ticks: { font: { size: 10 } }, grid: { display: false } } } }
+  });
+
+  var rows = '';
+  for (var i = 0; i < depts.length; i++) {
+    var d = depts[i];
+    var pct   = (d.fund / totalFund * 100).toFixed(1);
+    var cpt   = (d.fund / d.output).toFixed(1);
+    var slDiff = d.output - d.outputPlan;
+    var over  = d.fund > d.plan;
+    rows += '<tr>' +
+      '<td><span class="avatar" style="background:' + d.color + '">' + d.short + '</span>' + DNV[i] + '</td>' +
+      '<td>' + d.hc + '</td>' +
+      '<td style="font-weight:600">' + fmt(d.fund) + '</td>' +
+      '<td>' + d.output.toLocaleString() + ' t\u1ea5n <span style="font-size:10px;color:' + (slDiff >= 0 ? 'var(--success)' : 'var(--danger)') + '">' + (slDiff >= 0 ? '+' : '') + slDiff + '</span></td>' +
+      '<td>$' + cpt + '/t\u1ea5n</td>' +
+      '<td><div style="display:flex;align-items:center;gap:6px"><div style="flex:1"><div class="prog-bar"><div class="prog-fill" style="width:' + pct + '%;background:' + d.color + '"></div></div></div><span style="font-size:10px">' + pct + '%</span></div></td>' +
+      '<td>' + (over ? '<span class="badge red">V\u01b0\u1ee3t KH chi ph\u00ed</span>' : '<span class="badge green">\u0110\u1ea1t KH</span>') + (slDiff > 0 ? ' <span class="badge green">+SL</span>' : '') + '</td>' +
+      '</tr>';
+  }
+  document.getElementById('dept-table').innerHTML = rows;
+  renderHeatmap();
+}
+
+/* ===== HEATMAP ===== */
+function hmVal(d, metric, m) {
+  if (metric === 'fund')   return Math.round(d.fund * F_MULT[m]);
+  if (metric === 'output') return Math.round(d.output * SL_MULT[m]);
+  if (metric === 'cpt')    return parseFloat((Math.round(d.fund * F_MULT[m]) / Math.round(d.output * SL_MULT[m])).toFixed(1));
+  return Math.round(d.hc * HC_MULT[m]);
+}
+function hmEmpVal(e, metric, m) {
+  if (metric === 'fund')   return Math.round(e.total * F_MULT[m]);
+  if (metric === 'output') return Math.round(e.sl * SL_MULT[m]);
+  if (metric === 'cpt')    return parseFloat((e.total * F_MULT[m] / (e.sl * SL_MULT[m])).toFixed(1));
+  return 1;
+}
+function hmColor(t, metric) {
+  if (metric === 'cpt') t = 1 - t;
+  var r, g, b;
+  if (t < 0.5) {
+    var u = t * 2;
+    r = Math.round(232 + (254 - 232) * u);
+    g = Math.round(244 + (243 - 244) * u);
+    b = Math.round(236 + (199 - 236) * u);
+  } else {
+    var u = (t - 0.5) * 2;
+    r = 254; g = Math.round(243 + (226 - 243) * u); b = Math.round(199 + (226 - 199) * u);
+  }
+  if (t > 0.75) {
+    var u = (t - 0.75) * 4;
+    r = 254; g = Math.round(g * (1 - u * 0.55)); b = Math.round(b * (1 - u * 0.65));
+  }
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+function hmTxtColor(t) { return t > 0.78 ? '#7f1d1d' : t > 0.55 ? '#92400e' : '#1a2233'; }
+function hmFmt(v, metric) {
+  if (metric === 'fund')   return '$' + (v / 1000).toFixed(1) + 'K';
+  if (metric === 'output') return v.toLocaleString();
+  if (metric === 'cpt')    return '$' + v;
+  return String(v);
+}
+
+function renderHeatmap() {
+  var metric = document.getElementById('hm-metric').value;
+  var view   = document.getElementById('hm-view').value;
+  var rows = [];
+  if (view === 'dept') {
+    for (var i = 0; i < depts.length; i++) {
+      var vals = [];
+      for (var m = 0; m < MONTHS.length; m++) vals.push(hmVal(depts[i], metric, m));
+      rows.push({ label: DNV[i], color: depts[i].color, sub: '', vals: vals });
+    }
+  } else {
+    for (var i = 0; i < allEmps.length; i++) {
+      var e = allEmps[i], vals = [];
+      for (var m = 0; m < MONTHS.length; m++) vals.push(hmEmpVal(e, metric, m));
+      rows.push({ label: e.name, color: e.color, sub: e.dept, vals: vals });
+    }
+  }
+  var allV = [];
+  for (var i = 0; i < rows.length; i++) for (var j = 0; j < rows[i].vals.length; j++) allV.push(rows[i].vals[j]);
+  var minV = Math.min.apply(null, allV), maxV = Math.max.apply(null, allV), rng = maxV - minV || 1;
+
+  var html = '<table class="hm-table"><thead><tr><th class="lc">' + (view === 'dept' ? 'B\u1ed9 ph\u1eadn' : 'Nh\u00e2n vi\u00ean') + '</th>';
+  for (var m = 0; m < MONTHS.length; m++) html += '<th>' + MONTHS[m] + '</th>';
+  html += '<th>Trend</th></tr></thead><tbody>';
+
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    var dot = '<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + row.color + ';margin-right:6px;vertical-align:middle"></span>';
+    var sub = row.sub ? '<div style="font-size:10px;color:var(--text2);font-weight:400">' + row.sub + '</div>' : '';
+    html += '<tr><td class="lc">' + dot + row.label + sub + '</td>';
+    for (var m = 0; m < row.vals.length; m++) {
+      var v = row.vals[m], t = (v - minV) / rng;
+      var bg = hmColor(t, metric), tc = hmTxtColor(metric === 'cpt' ? 1 - t : t);
+      html += '<td><div class="hm-cell" style="background:' + bg + ';color:' + tc + '">' + hmFmt(v, metric) + '</div></td>';
+    }
+    var v1 = row.vals[4], v2 = row.vals[5];
+    var up = metric === 'cpt' ? v2 < v1 : v2 > v1;
+    var dn = metric === 'cpt' ? v2 > v1 : v2 < v1;
+    var tTxt = up ? '\u2191 T\u0103ng' : dn ? '\u2193 Gi\u1ea3m' : '\u2192 \u1ed4n';
+    var tClr = up ? 'var(--success)' : dn ? 'var(--danger)' : 'var(--text2)';
+    html += '<td class="hm-trend" style="color:' + tClr + '">' + tTxt + '</td></tr>';
+  }
+  html += '</tbody></table>';
+  document.getElementById('heatmap-container').innerHTML = html;
+
+  var stops = [];
+  for (var s = 0; s <= 10; s++) stops.push(hmColor(s / 10, metric));
+  document.getElementById('hm-legend-bar').style.background = 'linear-gradient(to right,' + stops.join(',') + ')';
+  document.getElementById('hm-legend-range').textContent = hmFmt(minV, metric) + ' \u2013 ' + hmFmt(maxV, metric);
+}
+
+/* ===== DEPT PAGE ===== */
+function renderDeptPage() {
+  var html = '';
+  for (var i = 0; i < depts.length; i++) {
+    var d = depts[i], pct = Math.min(d.fund / d.plan * 100, 100).toFixed(0);
+    html += '<div class="dept-card ' + d.cls + '" onclick="showDeptDetail(' + d.id + ')">' +
+      '<div class="dept-name">' + DNV[i] + '</div>' +
+      '<div class="dept-meta">' + d.hc + ' nh\u00e2n vi\u00ean \u00b7 HK ' + d.coeff + '</div>' +
+      '<div class="dept-sal">' + fmt(d.fund) + '</div>' +
+      '<div style="font-size:10px;color:var(--text2)">Qu\u1ef9 l\u01b0\u01a1ng th\u00e1ng n\u00e0y</div>' +
+      '<div class="dept-output">' +
+        '<span class="output-chip">SL: ' + d.output.toLocaleString() + ' t\u1ea5n</span>' +
+        '<span class="output-chip">$' + (d.fund / d.output).toFixed(1) + '/t\u1ea5n</span>' +
+        '<span class="output-chip">KH: ' + d.outputPlan.toLocaleString() + ' t\u1ea5n</span>' +
+      '</div>' +
+      '<div style="margin-top:8px">' +
+        '<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text2);margin-bottom:3px"><span>L\u01b0\u01a1ng vs KH</span><span class="' + (d.fund > d.plan ? 'down' : 'up') + '">' + (d.fund > d.plan ? 'V\u01b0\u1ee3t' : '\u0110\u1ea1t') + '</span></div>' +
+        '<div class="prog-bar"><div class="prog-fill" style="width:' + pct + '%;background:' + d.color + '"></div></div>' +
+      '</div></div>';
+  }
+  document.getElementById('dept-cards').innerHTML = html;
+  document.getElementById('dept-detail').style.display = 'none';
+}
+
+function showDeptDetail(id) {
+  var d = depts[id], emps = genEmps(id);
+  document.getElementById('dept-detail').style.display = 'block';
+  document.getElementById('dd-title').textContent = DNV[id];
+  document.getElementById('dd-sub').textContent = d.hc + ' nh\u00e2n vi\u00ean \u00b7 H\u1ec7 s\u1ed1 ' + d.coeff;
+  document.getElementById('dd-emp-title').textContent = 'Danh s\u00e1ch \u2013 ' + DNV[id];
+  var slD = d.output - d.outputPlan;
+  document.getElementById('dd-output').innerHTML =
+    '<div class="otitle">S\u1ea3n l\u01b0\u1ee3ng \u2013 ' + DNV[id] + '</div>' +
+    '<div class="output-grid">' +
+      '<div class="output-item"><div class="oval">' + d.output.toLocaleString() + '</div><div class="olbl">Th\u1ef1c t\u1ebf (t\u1ea5n)</div></div>' +
+      '<div class="output-item"><div class="oval">' + d.outputPlan.toLocaleString() + '</div><div class="olbl">K\u1ebf ho\u1ea1ch (t\u1ea5n)</div></div>' +
+      '<div class="output-item"><div class="oval" style="color:' + (slD >= 0 ? 'var(--success)' : 'var(--danger)') + '">' + (slD >= 0 ? '+' : '') + slD.toLocaleString() + '</div><div class="olbl">Ch\u00eanh l\u1ec7ch</div></div>' +
+      '<div class="output-item"><div class="oval">$' + (d.fund / d.output).toFixed(1) + '</div><div class="olbl">Chi ph\u00ed/t\u1ea5n</div></div>' +
+    '</div>';
+
+  if (cDBar) cDBar.destroy();
+  cDBar = new Chart(document.getElementById('chart-dept-bar'), {
+    type: 'bar',
+    data: { labels: MONTHS, datasets: [
+      { label: 'Qu\u1ef9 l\u01b0\u01a1ng', data: [d.fund*.88,d.fund*.91,d.fund*.93,d.fund*.95,d.prev,d.fund].map(Math.round), backgroundColor: d.color + '99', borderRadius: 4, yAxisID: 'y' },
+      { label: 'S\u1ea3n l\u01b0\u1ee3ng', data: [d.output*.85,d.output*.88,d.output*.9,d.output*.93,d.output*.97,d.output].map(Math.round), type: 'line', borderColor: '#f59e0b', borderWidth: 2, tension: .3, fill: false, yAxisID: 'y2' }
+    ]},
+    options: { plugins: { legend: { labels: { font: { size: 10 }, boxWidth: 10 } } },
+      scales: { y: { ticks: { callback: function(v) { return '$' + (v/1000).toFixed(0) + 'K'; }, font: { size: 10 } }, grid: { color: '#f0f2f5' } },
+        y2: { position: 'right', ticks: { callback: function(v) { return v + ' t\u1ea5n'; }, font: { size: 10 } }, grid: { display: false } },
+        x: { ticks: { font: { size: 10 } }, grid: { display: false } } } }
+  });
+
+  if (cDSL) cDSL.destroy();
+  var eL = [], eSL = [];
+  for (var i = 0; i < emps.length; i++) { eL.push(initials(emps[i].name)); eSL.push(emps[i].sl); }
+  cDSL = new Chart(document.getElementById('chart-dept-sl'), {
+    type: 'bar',
+    data: { labels: eL, datasets: [{ label: 'S\u1ea3n l\u01b0\u1ee3ng (t\u1ea5n)', data: eSL, backgroundColor: d.color + 'bb', borderRadius: 4 }] },
+    options: { plugins: { legend: { display: false } },
+      scales: { y: { ticks: { font: { size: 10 } }, grid: { color: '#f0f2f5' } }, x: { ticks: { font: { size: 9 } }, grid: { display: false } } } }
+  });
+
+  var empRows = '';
+  for (var i = 0; i < emps.length; i++) {
+    var e = emps[i];
+    empRows += '<tr>' +
+      '<td><span class="avatar" style="background:' + e.color + '">' + initials(e.name) + '</span>' + e.name + '</td>' +
+      '<td>' + e.title + '</td><td><span class="chip">' + e.coeff + '</span></td>' +
+      '<td>' + e.sl.toLocaleString() + ' t\u1ea5n</td>' +
+      '<td>' + fmt(e.base) + '</td><td>' + fmt(e.allow) + '</td>' +
+      '<td style="font-weight:700;color:var(--primary)">' + fmt(e.total) + '</td></tr>';
+  }
+  document.getElementById('dept-emp-table').innerHTML = empRows;
+  setTimeout(function() { document.getElementById('dept-detail').scrollIntoView({ behavior: 'smooth' }); }, 100);
+}
+function closeDeptDetail() { document.getElementById('dept-detail').style.display = 'none'; }
+
+/* ===== DRILL PAGE ===== */
+function renderDrillPage() {
+  var sel = document.getElementById('dept-filter');
+  var opts = '<option value="">T\u1ea5t c\u1ea3 b\u1ed9 ph\u1eadn</option>';
+  for (var i = 0; i < depts.length; i++) opts += '<option value="' + i + '">' + DNV[i] + '</option>';
+  sel.innerHTML = opts;
+  document.getElementById('emp-pills').innerHTML = '';
+  showEmpDetail(0);
+}
+
+function filterEmps() {
+  var q  = (document.getElementById('search-input').value || '').trim().toLowerCase();
+  var df = document.getElementById('dept-filter').value;
+  var pills = document.getElementById('emp-pills');
+  if (!q && df === '') { pills.innerHTML = ''; return; }
+  var html = '';
+  var count = 0;
+  for (var i = 0; i < allEmps.length; i++) {
+    var e = allEmps[i];
+    if (q && e.name.toLowerCase().indexOf(q) < 0 && e.id.toLowerCase().indexOf(q) < 0) continue;
+    if (df !== '' && e.deptId != df) continue;
+    var ini = initials(e.name);
+    var deptShort = DNV[e.deptId].split(' ').slice(-1)[0];
+    html += '<div class="pill" onclick="showEmpDetail(' + i + ')">' +
+      '<span style="width:22px;height:22px;border-radius:50%;background:' + e.color + ';display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff">' + ini + '</span>' +
+      e.name + ' <span style="color:var(--text2);font-size:10px">' + deptShort + '</span></div>';
+    count++;
+  }
+  pills.innerHTML = html || '<span style="font-size:12px;color:var(--text2)">Kh\u00f4ng t\u00ecm th\u1ea5y</span>';
+}
+
+function showEmpDetail(idx) {
+  var e = allEmps[idx];
+  document.getElementById('emp-profile').style.display = 'block';
+
+  var av = document.getElementById('ep-avatar');
+  av.textContent = initials(e.name); av.style.background = e.color;
+  document.getElementById('ep-name').textContent = e.name + ' (' + e.id + ')';
+  document.getElementById('ep-role').textContent = e.title + ' \u00b7 ' + e.dept;
+  document.getElementById('ep-badges').innerHTML =
+    '<span class="badge blue">H\u1ec7 s\u1ed1 ' + e.coeff + '</span> <span class="badge green">\u0110ang l\u00e0m vi\u1ec7c</span>';
+  document.getElementById('ep-total').textContent = fmt(e.total);
+  document.getElementById('ep-kip').textContent = (e.total * RATE).toLocaleString('vi-VN') + ' KIP';
+  document.getElementById('ep-base').textContent = fmt(e.base);
+  document.getElementById('ep-coeff-amt').textContent = fmt(Math.round(e.base * (e.coeff - 1)));
+  document.getElementById('ep-sl').textContent = e.sl.toLocaleString() + ' t\u1ea5n';
+  document.getElementById('ep-cpt').textContent = '$' + (e.total / e.sl).toFixed(2);
+
+  var slData = [], salData = [];
+  for (var m = 0; m < SL_MULT.length; m++) {
+    slData.push(Math.round(e.sl    * SL_MULT[m] * (1 + (m % 3) * 0.01)));
+    salData.push(Math.round(e.total * F_MULT[m]  * (1 + (m % 2) * 0.01)));
+  }
+  var avgSL = Math.round(slData.reduce(function(a, b) { return a + b; }, 0) / slData.length);
+
+  if (epChartSL) epChartSL.destroy();
+  epChartSL = new Chart(document.getElementById('ep-chart-sl'), {
+    type: 'bar',
+    data: { labels: MONTHS, datasets: [
+      { label: 'S\u1ea3n l\u01b0\u1ee3ng (t\u1ea5n)', data: slData, backgroundColor: e.color + '99', borderColor: e.color, borderWidth: 1, borderRadius: 5, order: 2 },
+      { label: 'Trung b\u00ecnh', data: Array(6).fill(avgSL), type: 'line', borderColor: '#94a3b8', borderWidth: 1.5, borderDash: [4,3], pointRadius: 0, fill: false, order: 1 }
+    ]},
+    options: { plugins: { legend: { labels: { font: { size: 10 }, boxWidth: 10 } } },
+      scales: { y: { ticks: { font: { size: 10 } }, grid: { color: '#f0f2f5' } }, x: { ticks: { font: { size: 10 } }, grid: { display: false } } } }
+  });
+
+  if (epChartSal) epChartSal.destroy();
+  epChartSal = new Chart(document.getElementById('ep-chart-sal'), {
+    type: 'line',
+    data: { labels: MONTHS, datasets: [{ label: 'T\u1ed5ng l\u01b0\u01a1ng (USD)', data: salData, borderColor: e.color, backgroundColor: e.color + '22', borderWidth: 2.5, pointBackgroundColor: e.color, pointRadius: 4, tension: .35, fill: true }] },
+    options: { plugins: { legend: { labels: { font: { size: 10 }, boxWidth: 10 } } },
+      scales: { y: { ticks: { callback: function(v) { return '$' + v.toLocaleString(); }, font: { size: 10 } }, grid: { color: '#f0f2f5' } }, x: { ticks: { font: { size: 10 } }, grid: { display: false } } } }
+  });
+
+  var baseAmt  = e.base;
+  var coeffAmt = Math.round(e.base * (e.coeff - 1));
+  var allowAmt = e.allow;
+  var kpiAmt   = Math.round(e.total * 0.08);
+  var total4   = baseAmt + coeffAmt + allowAmt + kpiAmt;
+  var clrs4    = ['#1d6fff','#16a34a','#f59e0b','#8b5cf6'];
+  var lbls4    = ['L\u01b0\u01a1ng c\u01a1 b\u1ea3n', 'Theo h\u1ec7 s\u1ed1', 'Ph\u1ee5 c\u1ea5p', 'Th\u01b0\u1edfng KPI'];
+  var vals4    = [baseAmt, coeffAmt, allowAmt, kpiAmt];
+
+  if (epChartDonut) epChartDonut.destroy();
+  epChartDonut = new Chart(document.getElementById('ep-chart-donut'), {
+    type: 'doughnut',
+    data: { labels: lbls4, datasets: [{ data: vals4, backgroundColor: clrs4, borderWidth: 2, borderColor: '#fff' }] },
+    options: { plugins: { legend: { display: false } }, cutout: '68%' }
+  });
+
+  var legHtml = '';
+  for (var i = 0; i < lbls4.length; i++) {
+    var pct = (vals4[i] / total4 * 100).toFixed(1);
+    legHtml += '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f2f5">' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+        '<span style="width:10px;height:10px;border-radius:50%;background:' + clrs4[i] + ';display:inline-block"></span>' +
+        '<span style="font-size:12px">' + lbls4[i] + '</span>' +
+      '</div>' +
+      '<div style="text-align:right"><div style="font-size:13px;font-weight:700">' + fmt(vals4[i]) + '</div><div style="font-size:10px;color:var(--text2)">' + pct + '%</div></div></div>';
+  }
+  legHtml += '<div style="display:flex;justify-content:space-between;padding:10px 0 0;font-weight:700;font-size:13px"><span>T\u1ed5ng</span><span style="color:var(--primary)">' + fmt(total4) + '</span></div>';
+  document.getElementById('ep-legend').innerHTML = legHtml;
+
+  setTimeout(function() { document.getElementById('emp-profile').scrollIntoView({ behavior: 'smooth' }); }, 100);
+}
+
+/* ===== FX PAGE ===== */
+function renderFXPage() {
+  if (cFX) cFX.destroy();
+  cFX = new Chart(document.getElementById('chart-fx'), {
+    type: 'bar',
+    data: { labels: depts.map(function(d) { return d.short; }), datasets: [
+      { label: 'USD (x1k)', data: depts.map(function(d) { return Math.round(d.fund / 1000); }), backgroundColor: '#1d6fff99', borderRadius: 4, yAxisID: 'y' },
+      { label: 'KIP (ty)',  data: depts.map(function(d) { return parseFloat((d.fund * RATE / 1e9).toFixed(1)); }), backgroundColor: '#f59e0b99', borderRadius: 4, yAxisID: 'y2' }
+    ]},
+    options: { plugins: { legend: { labels: { font: { size: 11 }, boxWidth: 12 } } },
+      scales: { y: { ticks: { callback: function(v) { return v + 'K'; }, font: { size: 10 } }, grid: { color: '#f0f2f5' }, title: { display: true, text: 'USD', font: { size: 10 } } },
+        y2: { position: 'right', ticks: { callback: function(v) { return v + 'B'; }, font: { size: 10 } }, grid: { display: false }, title: { display: true, text: 'KIP', font: { size: 10 } } } } }
+  });
+  var rows = '';
+  for (var i = 0; i < depts.length; i++) {
+    var d = depts[i];
+    rows += '<tr><td>' + DNV[i] + '</td><td style="font-weight:600">$' + d.fund.toLocaleString() + '</td><td>' + (d.fund * RATE).toLocaleString('vi-VN') + ' KIP</td><td>' + (d.fund / totalFund * 100).toFixed(1) + '%</td></tr>';
+  }
+  document.getElementById('fx-table').innerHTML = rows;
+}
+
+function convertUSD() {
+  var v = parseFloat(document.getElementById('inp-usd').value) || 0;
+  document.getElementById('inp-kip').value = Math.round(v * RATE).toLocaleString('vi-VN');
+}
+function convertKIP() {
+  var raw = (document.getElementById('inp-kip').value || '').replace(/\./g, '').replace(/,/g, '');
+  document.getElementById('inp-usd').value = ((parseFloat(raw) || 0) / RATE).toFixed(2);
+}
+
+renderOverview();
+</script>
+</body>
+</html>
